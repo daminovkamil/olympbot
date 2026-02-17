@@ -1,25 +1,19 @@
-from .connection import db
 from typing import Optional
+
+from .models import LastPostModel
 
 
 def get() -> Optional[int]:
-    cursor = db.cursor()
-    cursor.execute("SELECT post_id FROM last_post WHERE 1")
-    result = cursor.fetchone()
-    if result is None:
+    row = LastPostModel.select().first()
+    if row is None:
         return None
-    else:
-        return result[0]
+    return row.post_id
 
 
 def update(post_id: int) -> None:
-    cursor = db.cursor()
-    cursor.execute("UPDATE last_post SET post_id = ? WHERE 1", (post_id, ))
-    db.commit()
+    put(post_id)
 
 
 def put(post_id: int) -> None:
-    cursor = db.cursor()
-    cursor.execute("DELETE FROM last_post WHERE 1")
-    cursor.execute("INSERT INTO last_post VALUES (?)", (post_id,))
-    db.commit()
+    LastPostModel.delete().execute()
+    LastPostModel.create(post_id=post_id)

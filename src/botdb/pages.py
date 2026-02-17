@@ -1,29 +1,26 @@
-from .connection import db
+import datetime
+
+from .models import PageCacheModel
 
 
 def get_page(url: str):
-    cursor = db.cursor()
-    cursor.execute(
-        "SELECT html, loaded FROM pages WHERE url = ?", (url,)
-    )
-    result = cursor.fetchone()
-    if result is None:
+    page = PageCacheModel.get_or_none(PageCacheModel.url == url)
+    if page is None:
         return None
-    else:
-        return result
+    return page.html, page.loaded
 
 
 def add_page(url: str, html: str):
-    cursor = db.cursor()
-    cursor.execute(
-        "INSERT INTO pages (url, html) VALUES (?, ?)", (url, html)
+    now = datetime.datetime.now()
+    (
+        PageCacheModel.insert(url=url, html=html, loaded=now)
+        .on_conflict(
+            conflict_target=[PageCacheModel.url],
+            update={PageCacheModel.html: html, PageCacheModel.loaded: now},
+        )
+        .execute()
     )
-    db.commit()
 
 
 def delete_page(url: str):
-    cursor = db.cursor()
-    cursor.execute(
-        "DELETE FROM pages WHERE url = ?", (url,)
-    )
-    db.commit()
+    PageCacheModel.delete().where(PageCacheModel.url == url).execute()

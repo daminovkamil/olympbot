@@ -1,6 +1,13 @@
 __pycache__
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
 venv
 .idea
 .env
 bot.db
 config.py
+.DS_Store
